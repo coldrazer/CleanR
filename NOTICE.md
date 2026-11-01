@@ -1,7 +1,7 @@
 # CleanR — Attribution & Notices
 
-CleanR was created by **Apex Studio LLC** and is licensed by Apex Studio LLC.
-CleanR's own original material is governed by the strict proprietary terms in
+CleanR was created by **Apex Studio LLC**.
+CleanR's own original material is licensed under Apache 2.0, in
 [`LICENSE`](./LICENSE). CleanR is built on and draws from three open-source
 projects. Their licenses and attributions are preserved below and in
 [`LICENSES/`](./LICENSES/).
@@ -16,8 +16,8 @@ GRDB.swift persistence layer, and the 862-case XCTest suite all derive from it.
 - License: **BSD-3-Clause** — see
   [`LICENSES/MacSai-BSD-3-Clause.txt`](./LICENSES/MacSai-BSD-3-Clause.txt).
   The original copyright notice is retained as required by the BSD-3-Clause
-  terms. That license applies to the upstream component; it does not make
-  CleanR as a whole open source.
+  terms. That license applies to the upstream component; CleanR's own original
+  material is licensed separately under Apache 2.0.
 
 ## Apex Studio_2 (ported features) — MIT
 
@@ -42,7 +42,7 @@ CleanR's companion CLI behavior — live status dashboard, `purge`, installer-fi
 discovery, and safety rules — was **informed by studying** **Apex Studio_3**
 (originally *Mole*), a GPL-3.0 terminal cleaner. **No GPL-3.0 source code is copied,
 ported, or linked into CleanR**; the logic is reimplemented natively in Swift.
-CleanR's own contributions are proprietary and are not open-source licensed.
+CleanR's own contributions are licensed under Apache 2.0.
 
 - License: **GPL-3.0** — acknowledged as design inspiration only; no code shared.
 

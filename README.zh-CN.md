@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/tests-1048%20passing-brightgreen?style=flat-square" alt="测试" />
   <img src="https://img.shields.io/badge/telemetry-none-brightgreen?style=flat-square" alt="无遥测" />
   <img src="https://img.shields.io/badge/Apple-notarized-black?style=flat-square&logo=apple" alt="已公证" />
-  <img src="https://img.shields.io/badge/license-Strict%20Proprietary-red?style=flat-square" alt="许可证" />
+  <img src="https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square" alt="许可证" />
   <img src="https://img.shields.io/badge/PRs-welcome-ff69b4?style=flat-square" alt="欢迎 PR" />
 </p>
 

@@ -5,8 +5,8 @@
 <h1 align="center">CleanR</h1>
 
 <p align="center">
-  <strong>The source-available Mac cleaner, optimizer, and malware scanner.</strong><br>
-  Created and licensed by <strong>Apex Studio LLC</strong>. A proprietary, no-cost-for-personal-use alternative to CleanMyMac, built with Swift 6 and SwiftUI.
+  <strong>The open source Mac cleaner, optimizer, and malware scanner.</strong><br>
+  Created and licensed by <strong>Apex Studio LLC</strong>. A free, open source alternative to CleanMyMac, built with Swift 6 and SwiftUI.
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/tests-715%20passing-brightgreen?style=flat-square" alt="Tests" />
   <img src="https://img.shields.io/badge/telemetry-none-brightgreen?style=flat-square" alt="No telemetry" />
   <img src="https://img.shields.io/badge/Apple-notarized-black?style=flat-square&logo=apple" alt="Notarized" />
-  <img src="https://img.shields.io/badge/license-Strict%20Proprietary-red?style=flat-square" alt="License: Strict Proprietary — no sale or distribution" />
+  <img src="https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square" alt="License: Apache 2.0" />
 </p>
 
 <p align="center">
@@ -50,11 +50,12 @@ brew tap coldrazer/cleanr && brew install --cask cleanr
 
 A full-featured Mac cleaner should not cost a yearly subscription or ask you to trust a black box with deep access to your files. CleanR gives you the whole toolkit with source available for inspection.
 
-- **No cost for personal use.** No subscription, no in-app purchases, no "upgrade to Pro", no nag screens. Strict proprietary license: CleanR may not be sold or redistributed.
+- **Free and open source.** No subscription, no in-app purchases, no "upgrade to Pro", no nag screens. Licensed under Apache 2.0: you may use, modify, and distribute CleanR under its terms.
 - **Zero telemetry.** No analytics, no crash reporter, no trackers, no server to phone home to. And you do not have to take our word for it, [verify it yourself](#verify-no-telemetry-yourself) in two commands.
 - **Every major CleanMyMac tool, in one app.** 22 modules across cleanup, protection, performance, applications, and disk insight, plus a menu-bar widget.
 - **Safe by design.** Trash-first deletion, a protected-paths blocklist, symlink and TOCTOU guards, and a `SafetyGuard` that validates every path. It is built to never lose your data.
-- **Signed builds and inspectable source.** Official signed builds are verified by your Mac at launch, and the source is available to audit under the strict license terms.
+- **Signed builds and open source.** Official signed builds are verified by your Mac at launch, and the source is open for inspection under Apache 2.0.
+- **Built with Lemonade.** Smart Scan's code was first drafted with Lemonade running locally, then refined with other AI models. See [docs/lemonade-smartscan.md](docs/lemonade-smartscan.md).
 
 ---
 
@@ -211,7 +212,7 @@ A full-featured Mac cleaner should not cost a yearly subscription or ask you to 
 |  | CleanR | CleanMyMac | Pearcleaner | PureMac | OnyX | Mole |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
 | **Price** | Free | $39.95/yr | Free | Free | Free | Free (CLI) |
-| **License** | Proprietary | Proprietary | ✅ Fair-code | ✅ MIT | Proprietary | ✅ MIT |
+| **License** | ✅ Apache 2.0 | Proprietary | ✅ Fair-code | ✅ MIT | Proprietary | ✅ MIT |
 | **Telemetry** | ❌ None | ⚠️ Yes | ❌ None | ❌ None | ❌ None | ❌ None |
 | **Native GUI app** | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ CLI (paid GUI separate) |
 | **Smart Scan (one-click)** | ✅ | ✅ | ❌ | ➖ Partial | ❌ | ➖ Interactive CLI |
@@ -416,23 +417,18 @@ The XCTest suite has **715 tests** and treats `SafetyGuard` and `CleaningEngine`
 
 ## Contributing
 
-CleanR is proprietary software created and licensed by **Apex Studio LLC**.
-External contributions are accepted only when Apex Studio LLC has agreed in
-writing in advance. Do not fork, copy, modify, or redistribute CleanR in order
-to prepare a contribution. If Apex Studio LLC invites a contribution, the
-contributor must agree that Apex Studio LLC may use and license the
-contribution as part of CleanR under the terms stated in [LICENSE](LICENSE).
+CleanR is open source software created by **Apex Studio LLC** and licensed
+under Apache 2.0. Contributions are welcome: fork the repository, make your
+change, and open a pull request. By submitting a contribution, you agree that
+it may be included in CleanR under the terms stated in [LICENSE](LICENSE).
 
 ## License
 
-**Strict Proprietary — no sale, no distribution.**
+**Apache 2.0**
 
-CleanR was created by **Apex Studio LLC** and is licensed by Apex Studio LLC.
-See [LICENSE](LICENSE). Personal, non-commercial use of an unmodified copy
-obtained from an official Apex Studio LLC channel is permitted. Selling,
-sublicensing, sharing, publishing, mirroring, redistributing, or otherwise
-distributing CleanR is prohibited without prior written authorization from
-Apex Studio LLC.
+CleanR was created by **Apex Studio LLC** and is licensed under the Apache
+License, Version 2.0. See [LICENSE](LICENSE). You may use, modify, and
+distribute CleanR under the terms of that license.
 
 Third-party components remain under their own licenses. See
 [NOTICE.md](NOTICE.md) and the license texts in [LICENSES/](LICENSES/).
