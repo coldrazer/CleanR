@@ -5,7 +5,7 @@ import CleanRKit
 @main
 struct CleanRMenuApp: App {
     init() {
-        AppLanguage.registerDefault(.system)
+        AppLanguage.registerDefault(.en)
         // Single-instance enforcement. macOS does NOT auto-deduplicate
         // LSUIElement apps by bundle id the way it does for regular apps,
         // and we have two launch paths (SMAppService + NSWorkspace). Keep

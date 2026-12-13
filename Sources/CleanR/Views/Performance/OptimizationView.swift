@@ -117,6 +117,17 @@ struct OptimizationView: View {
                         }
                     }, onOpenConfig: {
                         manager.openConfigInFinder(item)
+                    }, onStartNow: {
+                        do {
+                            try manager.startNow(item)
+                            refresh()
+                        } catch {
+                            alertMessage = error.localizedDescription
+                            showAlert = true
+                        }
+                    }, onStopNow: {
+                        manager.stopNow(item)
+                        refresh()
                     })
                 }
             }
@@ -140,6 +151,8 @@ private struct ItemRow: View {
     let item: AutoStartItem
     let onToggle: (Bool) -> Void
     let onOpenConfig: () -> Void
+    let onStartNow: () -> Void
+    let onStopNow: () -> Void
 
     var body: some View {
         HStack(spacing: 8) {
@@ -186,10 +199,64 @@ private struct ItemRow: View {
                             .foregroundStyle(.orange)
                             .clipShape(Capsule())
                     }
+
+                    // "Enabled" and "starts at login" are different things.
+                    // An on-demand agent can be enabled and still never start
+                    // by itself, so saying so here stops the toggle lying.
+                    if item.sourceType != .loginItem {
+                        if item.startsAtLogin {
+                            Text(L10n.tr("登录时启动", "Starts at login", "Запуск при входе"))
+                                .font(.system(size: 9, weight: .medium))
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 1)
+                                .background(.green.opacity(0.2))
+                                .foregroundStyle(.green)
+                                .clipShape(Capsule())
+                        } else {
+                            Text(L10n.tr("按需启动", "On demand", "По запросу"))
+                                .font(.system(size: 9, weight: .medium))
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 1)
+                                .background(.secondary.opacity(0.15))
+                                .foregroundStyle(.secondary)
+                                .clipShape(Capsule())
+                        }
+
+                        if item.isRunning {
+                            Text(L10n.tr("运行中", "Running", "Запущен"))
+                                .font(.system(size: 9, weight: .medium))
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 1)
+                                .background(.blue.opacity(0.2))
+                                .foregroundStyle(.blue)
+                                .clipShape(Capsule())
+                        }
+                    }
                 }
             }
 
             Spacer(minLength: 0)
+
+            // Run now / stop now, for jobs that are not login items.
+            if item.sourceType != .loginItem && !item.isSystem {
+                if item.isRunning {
+                    Button(action: onStopNow) {
+                        Image(systemName: "stop.circle")
+                            .font(.system(size: 12))
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .help(L10n.tr("立即停止", "Stop now", "Остановить сейчас"))
+                } else {
+                    Button(action: onStartNow) {
+                        Image(systemName: "play.circle")
+                            .font(.system(size: 12))
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .help(L10n.tr("立即启动", "Start now", "Запустить сейчас"))
+                }
+            }
 
             // Toggle (or lock for read-only system items)
             if item.sourceType != .loginItem && item.isSystem {

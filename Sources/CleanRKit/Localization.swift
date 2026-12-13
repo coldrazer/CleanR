@@ -107,8 +107,9 @@ public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// Set a product default without changing an existing user choice. Tests and
-    /// command-line tools keep the English fallback, while the shipped apps call
-    /// this on launch to follow the user's system language by default.
+    /// command-line tools keep the English fallback, and the shipped apps call
+    /// this on launch so a fresh install opens in English. The language picker
+    /// in Settings still offers System, which follows the OS.
     public static func registerDefault(_ language: AppLanguage) {
         guard SharedAppState.defaults.string(forKey: defaultsKey) == nil,
               UserDefaults.standard.string(forKey: defaultsKey) == nil else { return }

@@ -25,6 +25,17 @@ public struct AutoStartItem: Identifiable, Sendable {
     public let sourceType: SourceType
     public let isSystem: Bool
     public var isEnabled: Bool
+    /// Whether launchd will start this job on its own at login.
+    ///
+    /// Distinct from `isEnabled`: an on-demand agent can be enabled and still
+    /// never start by itself. Most local inference servers are exactly that —
+    /// `RunAtLoad: false`, started by hand — so a toggle that said "starts at
+    /// login" for them would be a lie.
+    public var startsAtLogin: Bool
+    /// Whether launchd currently has the job loaded in the GUI domain.
+    public var isLoaded: Bool
+    /// Whether the job has a running process right now.
+    public var isRunning: Bool
 
     public enum SourceType: String, Sendable, CaseIterable {
         case loginItem
@@ -100,6 +111,30 @@ public final class AutoStartManager: @unchecked Sendable {
         case .launchAgent, .launchDaemon:
             try togglePlistItem(item, enabled: enabled)
         }
+    }
+
+    // MARK: Run now / stop now
+
+    /// Starts a launch agent immediately, without changing whether it starts
+    /// at login. On-demand agents — which is what most local inference
+    /// servers are — can only be brought up this way.
+    public func startNow(_ item: AutoStartItem) throws {
+        guard !item.isSystem else { throw ToggleError.systemItemReadOnly }
+        guard item.sourceType != .loginItem else { return }
+        let label = item.bundleIdentifier ?? item.name
+        do {
+            try LaunchdControl.kickstart(label)
+        } catch {
+            guard let plist = item.configFilePath else { throw error }
+            try LaunchdControl.bootstrap(plistPath: plist)
+            try LaunchdControl.kickstart(label)
+        }
+    }
+
+    /// Stops a running launch agent, leaving its login setting alone.
+    public func stopNow(_ item: AutoStartItem) {
+        guard !item.isSystem, item.sourceType != .loginItem else { return }
+        LaunchdControl.bootout(label: item.bundleIdentifier ?? item.name)
     }
 
     // MARK: Open in Finder
@@ -188,7 +223,10 @@ public final class AutoStartManager: @unchecked Sendable {
                 configFilePath: path,
                 sourceType: .loginItem,
                 isSystem: false,
-                isEnabled: true
+                isEnabled: true,
+                startsAtLogin: true,
+                isLoaded: true,
+                isRunning: false
             ))
         }
         return items
@@ -203,6 +241,15 @@ public final class AutoStartManager: @unchecked Sendable {
         guard let contents = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else {
             return []
         }
+
+        // launchd's own state, consulted once per scan rather than per plist.
+        // The `Disabled` key in a plist only matters at load time; launchd
+        // keeps a separate override database that wins for an already-loaded
+        // job. Reading the plist alone showed jobs the user had disabled with
+        // `launchctl disable` as still enabled.
+        let jobPIDs = LaunchdControl.jobPIDs()
+        let disabledLabels = LaunchdControl.disabledLabels()
+
         var items: [AutoStartItem] = []
         for url in contents where url.pathExtension == "plist" {
             guard let data = try? Data(contentsOf: url),
@@ -218,7 +265,18 @@ public final class AutoStartManager: @unchecked Sendable {
             } else {
                 program = nil
             }
-            let disabled = plist["Disabled"] as? Bool ?? false
+            let disabledInPlist = plist["Disabled"] as? Bool ?? false
+
+            // RunAtLoad and KeepAlive are what actually make a job start on
+            // its own. Both are frequently absent, and absence means "no".
+            let runAtLoad = plist["RunAtLoad"] as? Bool ?? false
+            let keepAlive: Bool = {
+                switch plist["KeepAlive"] {
+                case let flag as Bool: return flag
+                case let dict as [String: Any]: return !dict.isEmpty
+                default: return false
+                }
+            }()
 
             // Resolve a human-readable name
             let name: String
@@ -228,6 +286,9 @@ public final class AutoStartManager: @unchecked Sendable {
                 name = label
             }
 
+            let isLoaded = jobPIDs[label] != nil
+            let isRunning = (jobPIDs[label] ?? nil) != nil
+
             items.append(AutoStartItem(
                 name: name,
                 bundleIdentifier: label,
@@ -235,7 +296,10 @@ public final class AutoStartManager: @unchecked Sendable {
                 configFilePath: url.path,
                 sourceType: type,
                 isSystem: isSystem,
-                isEnabled: !disabled
+                isEnabled: !disabledInPlist && !disabledLabels.contains(label),
+                startsAtLogin: runAtLoad || keepAlive,
+                isLoaded: isLoaded,
+                isRunning: isRunning
             ))
         }
         return items
@@ -314,6 +378,14 @@ public final class AutoStartManager: @unchecked Sendable {
         }
     }
 
+    /// Toggles a launch agent or daemon, keeping the plist and launchd in step.
+    ///
+    /// Writing the `Disabled` key alone was not enough: launchd ignores it for
+    /// a job that is already loaded, so switching an agent off left it running
+    /// and the next `launchctl list` still showed it. The plist is still
+    /// updated so the change survives a reboot and is visible to anything else
+    /// reading the file — the bootout/bootstrap pair is what makes it take
+    /// effect now.
     private func togglePlistItem(_ item: AutoStartItem, enabled: Bool) throws {
         guard !item.isSystem else { throw ToggleError.systemItemReadOnly }
         guard let configPath = item.configFilePath else { return }
@@ -324,6 +396,21 @@ public final class AutoStartManager: @unchecked Sendable {
         plist["Disabled"] = !enabled
         let newData = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
         try newData.write(to: URL(fileURLWithPath: configPath))
+
+        let label = item.bundleIdentifier
+            ?? URL(fileURLWithPath: configPath).deletingPathExtension().lastPathComponent
+
+        if enabled {
+            try LaunchdControl.setEnabled(label, enabled: true)
+            // Re-load from the updated plist so launchd picks up the change.
+            if !item.isLoaded {
+                try LaunchdControl.bootstrap(plistPath: configPath)
+            }
+        } else {
+            // Stop it first: disabling a loaded job does not stop it.
+            LaunchdControl.bootout(label: label)
+            try LaunchdControl.setEnabled(label, enabled: false)
+        }
     }
 }
 
@@ -345,7 +432,10 @@ public final class LoginItemsManager: @unchecked Sendable {
                 configFilePath: path.path,
                 sourceType: .loginItem,
                 isSystem: false,
-                isEnabled: isEnabled
+                isEnabled: isEnabled,
+                startsAtLogin: true,
+                isLoaded: true,
+                isRunning: false
             )
         }
     }
@@ -390,7 +480,10 @@ public final class LaunchAgentsManager: @unchecked Sendable {
                 configFilePath: path.path,
                 sourceType: .launchAgent,
                 isSystem: isSystem,
-                isEnabled: isEnabled
+                isEnabled: isEnabled,
+                startsAtLogin: false,
+                isLoaded: false,
+                isRunning: false
             )
         }
     }
